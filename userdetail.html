@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Path Finder - Academic & Career Guidance</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        header {
+            background: #4e54c8;
+            color: white;
+            text-align: center;
+            padding: 25px 20px;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .progress-container {
+            background: #e0e0e0;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .progress-bar {
+            position: absolute;
+            height: 4px;
+            background: #4e54c8;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            transition: width 0.4s ease;
+        }
+
+        .progress-step {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            position: relative;
+            z-index: 2;
+            border: 3px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .progress-step.active {
+            background: #4e54c8;
+            color: white;
+            border-color: #4e54c8;
+        }
+
+        .progress-step.completed {
+            background: #2ecc71;
+            color: white;
+            border-color: #2ecc71;
+        }
+
+        .form-section {
+            padding: 30px;
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            color: #4e54c8;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .section-description {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #555;
+            font-size: 1.1rem;
+            padding: 0 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s ease;
+        }
+
+        select:focus,
+        input:focus {
+            border-color: #4e54c8;
+            outline: none;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .option-card {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-color: #4e54c8;
+        }
+
+        .option-card.selected {
+            background: #e3f2fd;
+            border-color: #4e54c8;
+        }
+
+        .option-card i {
+            font-size: 2rem;
+            color: #4e54c8;
+            margin-bottom: 10px;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: #4e54c8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: #3a3fb8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        button.next {
+            background: #4e54c8;
+        }
+
+        button.prev {
+            background: #6c757d;
+        }
+
+        button.skip {
+            background: transparent;
+            color: #6c757d;
+        }
+
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result-container.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-header {
+            text-align: center;
+            color: #2ecc71;
+            margin-bottom: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: white;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-container {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Student Path Finder</h1>
+            <p>Guidance for your academic and career journey</p>
+        </header>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progress"></div>
+            <div class="progress-step completed" id="step1">1</div>
+            <div class="progress-step active" id="step2">2</div>
+            <div class="progress-step" id="step3">3</div>
+            <div class="progress-step" id="step4">4</div>
+        </div>
+
+        <form id="student-form">
+            <!-- Section 1: Grade Selection -->
+            <div class="form-section active" id="section1">
+                <h2>Which grade are you in?</h2>
+                <p class="section-description">Select your current educational level</p>
+                <div class="form-group">
+                    <label>Select your current grade:</label>
+                    <select id="grade-select" required>
+                        <option value="">-- Select Grade --</option>
+                        <option value="9-10">Grade 9-10</option>
+                        <option value="11-12">Grade 11-12</option>
+                        <option value="college">College Student</option>
+                    </select>
+                    <div class="error-message" id="grade-error">Please select your grade</div>
+                </div>
+                <div class="btn-container">
+                    <div></div> <!-- Empty div for spacing -->
+                    <button type="button" class="next" id="next-grade">Next</button>
+                </div>
+            </div>
+
+            <!-- Section 2: Stream Selection -->
+            <div class="form-section" id="section2">
+                <h2 id="stream-heading">Choose your stream</h2>
+                <p class="section-description" id="stream-description">Select the stream you are interested in</p>
+                <div class="options-grid">
+                    <div class="option-card" data-value="science">
+                        <i class="fas fa-atom"></i>
+                        <h3>Science</h3>
+                        <p>Physics, Chemistry, Biology, Math</p>
+                    </div>
+                    <div class="option-card" data-value="commerce">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>Commerce</h3>
+                        <p>Business, Economics, Accounting</p>
+                    </div>
+                    <div class="option-card" data-value="humanities">
+                        <i class="fas fa-globe"></i>
+                        <h3>Humanities</h3>
+                        <p>History, Geography, Psychology</p>
+                    </div>
+                    <div class="option-card" data-value="arts">
+                        <i class="fas fa-palette"></i>
+                        <h3>Arts</h3>
+                        <p>Fine Arts, Performing Arts, Design</p>
+                    </div>
+                </div>
+                <div class="error-message" id="stream-error">Please select a stream</div>
+                <div class="btn-container">
+                    <button type="button" class="prev">Previous</button>
+                    <button type="button" class="next" id="next-stream">Next</button>
+                </div>
+            </div>
+
+            <!-- Section 3: Degree Selection -->
+            <div class="form-section" id="section3">
+                <h2>Select your preferred degree path</h2>
+                <p class="section-description">Choose a degree field that matches your interests</p>
+                <div class="form-group">
+                    <label>Choose a degree field:</label>
+                    <select id="degree-select" required>
+                        <option value="">-- Select Degree Field --</option>
+                        <option value="engineering">Engineering</option>
+                        <option value="medical">Medical Sciences</option>
+                        <option value="business">Business Administration</option>
+                        <option value="arts">Liberal Arts</option>
+                        <option value="law">Law</option>
+                        <option value="computer">Computer Science</option>
+                    </select>
+                    <div class="error-message" id="degree-error">Please select a degree field</div>
+                </div>
+                <div class="btn-container">
+                    <button type="button" class="prev">Previous</button>
+                    <button type="button" class="next" id="next-degree">Next</button>
+                </div>
+            </div>
+
+            <!-- Section 4: College Decision -->
+            <div class="form-section" id="section4">
+                <h2>College Plans</h2>
+                <p class="section-description">Let us know about your college plans</p>
+                <div class="form-group">
+                    <label>What are your college plans?</label>
+                    <div class="options-grid">
+                        <div class="option-card" data-value="continue">
+                            <i class="fas fa-graduation-cap"></i>
+                            <h3>Continue Studies</h3>
+                            <p>I plan to complete my degree</p>
+                        </div>
+                        <div class="option-card" data-value="dropout">
+                            <i class="fas fa-briefcase"></i>
+                            <h3>Consider Dropout</h3>
+                            <p>I'm considering other paths</p>
+                        </div>
+                    </div>
+                    <div class="error-message" id="college-error">Please select an option</div>
+                </div>
+                <div class="btn-container">
+                    <button type="button" class="prev">Previous</button>
+                    <button type="button" id="submit-btn">Get Recommendations</button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Results Section -->
+        <div class="result-container" id="results">
+            <h2 class="result-header">Your Recommended Path</h2>
+            <div id="recommendation-text">
+                <!-- Results will be displayed here -->
+            </div>
+            <div class="btn-container">
+                <button type="button" class="skip" id="restart-btn">Start Over</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Student Path Finder | Academic Guidance Tool</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // DOM Elements
+            const formSections = document.querySelectorAll('.form-section');
+            const progressSteps = document.querySelectorAll('.progress-step');
+            const progressBar = document.getElementById('progress');
+            const nextButtons = document.querySelectorAll('.next');
+            const prevButtons = document.querySelectorAll('.prev');
+            const optionCards = document.querySelectorAll('.option-card');
+            const gradeSelect = document.getElementById('grade-select');
+            const degreeSelect = document.getElementById('degree-select');
+            const submitBtn = document.getElementById('submit-btn');
+            const restartBtn = document.getElementById('restart-btn');
+            const resultsContainer = document.getElementById('results');
+            const recommendationText = document.getElementById('recommendation-text');
+            const streamHeading = document.getElementById('stream-heading');
+            const streamDescription = document.getElementById('stream-description');
+
+            // Error messages
+            const gradeError = document.getElementById('grade-error');
+            const streamError = document.getElementById('stream-error');
+            const degreeError = document.getElementById('degree-error');
+            const collegeError = document.getElementById('college-error');
+
+            // Current section index
+            let currentSection = 0;
+            let selectedGrade = '';
+            let selectedStream = '';
+
+            // Update progress bar
+            function updateProgress() {
+                // Update progress steps
+                progressSteps.forEach((step, idx) => {
+                    if (idx < currentSection) {
+                        step.classList.add('completed');
+                        step.classList.remove('active');
+                    } else if (idx === currentSection) {
+                        step.classList.add('active');
+                        step.classList.remove('completed');
+                    } else {
+                        step.classList.remove('active', 'completed');
+                    }
+                });
+
+                // Update progress bar width
+                const progressPercent = (currentSection / (progressSteps.length - 1)) * 100;
+                progressBar.style.width = `${progressPercent}%`;
+            }
+
+            // Validate current section before proceeding
+            function validateCurrentSection() {
+                let isValid = true;
+
+                if (currentSection === 0) {
+                    // Grade selection validation
+                    if (!gradeSelect.value) {
+                        gradeError.style.display = 'block';
+                        isValid = false;
+                    } else {
+                        gradeError.style.display = 'none';
+                        selectedGrade = gradeSelect.value;
+
+                        // Update stream section text based on grade
+                        if (selectedGrade === '9-10') {
+                            streamHeading.textContent = 'Choose your preferred stream';
+                            streamDescription.textContent = 'Which stream would you like to choose for class 11 and 12?';
+                        } else if (selectedGrade === '11-12') {
+                            streamHeading.textContent = 'Select your current stream';
+                            streamDescription.textContent = 'Which stream do you currently have in class 11 and 12?';
+                        } else {
+                            streamHeading.textContent = 'Choose your stream';
+                            streamDescription.textContent = 'Select the stream you completed or are pursuing';
+                        }
+                    }
+                } else if (currentSection === 1) {
+                    // Stream selection validation
+                    const selectedOption = document.querySelector('#section2 .option-card.selected');
+                    if (!selectedOption) {
+                        streamError.style.display = 'block';
+                        isValid = false;
+                    } else {
+                        streamError.style.display = 'none';
+                        selectedStream = selectedOption.dataset.value;
+                    }
+                } else if (currentSection === 2) {
+                    // Degree selection validation
+                    if (!degreeSelect.value) {
+                        degreeError.style.display = 'block';
+                        isValid = false;
+                    } else {
+                        degreeError.style.display = 'none';
+                    }
+                } else if (currentSection === 3) {
+                    // College plans validation
+                    const selectedOption = document.querySelector('#section4 .option-card.selected');
+                    if (!selectedOption) {
+                        collegeError.style.display = 'block';
+                        isValid = false;
+                    } else {
+                        collegeError.style.display = 'none';
+                    }
+                }
+
+                return isValid;
+            }
+
+            // Navigate to next section
+            function goToNextSection() {
+                if (validateCurrentSection()) {
+                    if (currentSection < formSections.length - 1) {
+                        formSections[currentSection].classList.remove('active');
+                        currentSection++;
+                        formSections[currentSection].classList.add('active');
+                        updateProgress();
+                    }
+                }
+            }
+
+            // Navigate to previous section
+            function goToPrevSection() {
+                if (currentSection > 0) {
+                    formSections[currentSection].classList.remove('active');
+                    currentSection--;
+                    formSections[currentSection].classList.add('active');
+                    updateProgress();
+                }
+            }
+
+            // Handle option card selection
+            optionCards.forEach(card => {
+                card.addEventListener('click', function () {
+                    // Remove selected class from all cards in the same group
+                    const parent = this.closest('.options-grid');
+                    parent.querySelectorAll('.option-card').forEach(c => {
+                        c.classList.remove('selected');
+                    });
+
+                    // Add selected class to clicked card
+                    this.classList.add('selected');
+
+                    // Hide error message if shown
+                    if (currentSection === 1) {
+                        streamError.style.display = 'none';
+                    } else if (currentSection === 3) {
+                        collegeError.style.display = 'none';
+                    }
+                });
+            });
+
+            // Generate recommendations based on user input
+         /*  function generateRecommendations() {   
+                const grade = gradeSelect.value;
+                const stream = document.querySelector('.option-card.selected')?.dataset.value || 'not chosen';
+                const degree = degreeSelect.value;
+                const collegePlan = document.querySelector('#section4 .option-card.selected')?.dataset.value || 'not chosen';
+
+                let recommendations = '';
+
+                if (grade === '9-10') {
+                    recommendations = `
+                        <p>Based on your selection, you're in <strong>Grades 9-10</strong> and interested in the <strong>${stream}</strong> stream for class 11 and 12.</p>
+                        <p>Here's what we recommend:</p>
+                        <ul>
+                            <li>Focus on building strong fundamentals in all subjects</li>
+                            <li>Talk to seniors and counselors about the ${stream} stream</li>
+                            <li>Explore extracurricular activities related to ${stream}</li>
+                            <li>Consider taking career assessment tests</li>
+                            <li>Research the best colleges for ${stream} stream</li>
+                        </ul>
+                    `;
+                } else if (grade === '11-12') {
+                    recommendations = `
+                        <p>Since you're in <strong>Grades 11-12</strong> with the <strong>${stream}</strong> stream, you should:</p>
+                        <ul>
+                            <li>Focus on excelling in your board exams</li>
+                            <li>Start researching colleges and entrance exams for ${degree} degrees</li>
+                            <li>Consider internship opportunities in ${stream}-related fields</li>
+                            <li>Talk to professionals working in ${stream}-related fields</li>
+                            <li>Prepare for competitive exams required for ${degree} programs</li>
+                        </ul>
+                    `;
+                } else if (grade === 'college') {
+                    const planText = collegePlan === 'continue' ? 'continuing your studies' : 'exploring alternative paths';
+                    recommendations = `
+                        <p>As a <strong>college student</strong> interested in <strong>${degree}</strong>, and considering ${planText}, we recommend:</p>
+                        <ul>
+                            <li>${collegePlan === 'continue' ? 'Complete your degree with a strong academic record' : 'Evaluate your reasons for considering a dropout and explore alternatives'}</li>
+                            <li>Seek internship opportunities in your field</li>
+                            <li>Build professional networks through LinkedIn and industry events</li>
+                            <li>${collegePlan === 'continue' ? 'Consider postgraduate studies if aligned with your career goals' : 'Research alternative paths like vocational training, entrepreneurship, or certification programs'}</li>
+                            <li>Consult with career counselors about your options</li>
+                        </ul>
+                    `;
+                }
+
+                return recommendations;
+            }  */
+
+            // Event Listeners
+            nextButtons.forEach(button => {
+                button.addEventListener('click', goToNextSection);
+            });
+
+            prevButtons.forEach(button => {
+                button.addEventListener('click', goToPrevSection);
+            });
+
+            // Add change listener to grade select to update stream section text
+            gradeSelect.addEventListener('change', function () {
+                if (this.value) {
+                    gradeError.style.display = 'none';
+                }
+            });
+
+            // Add change listener to degree select
+            degreeSelect.addEventListener('change', function () {
+                if (this.value) {
+                    degreeError.style.display = 'none';
+                }
+            });
+
+            submitBtn.addEventListener('click', function () {
+                if (validateCurrentSection()) {
+                   // window.location.href = "userprofile.html";
+                  //  // Display recommendations
+                  //  const recommendations = generateRecommendations();
+                  //  recommendationText.innerHTML = recommendations;
+                  //  resultsContainer.classList.add('show');
+                    
+
+                    // Scroll to results
+                    resultsContainer.scrollIntoView({ behavior: 'smooth' });
+
+                    // ====== NEW CODE: Send data to webhook ======
+                    const grade = gradeSelect.value;
+                    const stream = document.querySelector('#section2 .option-card.selected')?.dataset.value || '';
+                    const degree = degreeSelect.value;
+                    const collegePlan = document.querySelector('#section4 .option-card.selected')?.dataset.value || '';
+
+                    fetch("https://garvautomation.app.n8n.cloud/webhook/garvautomationstream", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            grade: grade,
+                            stream: stream,
+                            degree: degree,
+                            collegePlan: collegePlan
+                        })
+                    })
+                        .then(res => res.json())
+                        .then(data => {
+                            console.log("Data successfully sent to webhook:", data);
+                            window.location.href = "userprofile.html";
+                        })
+                        .catch(err =>
+                            console.error("Error sending data to webhook:", err));
+                }
+            });
+
+            restartBtn.addEventListener('click', function () {
+                // Reset form
+                currentSection = 0;
+                formSections.forEach((section, idx) => {
+                    section.classList.remove('active');
+                    if (idx === 0) section.classList.add('active');
+                });
+
+                // Reset selections
+                gradeSelect.value = '';
+                degreeSelect.value = '';
+                optionCards.forEach(card => {
+                    card.classList.remove('selected');
+                });
+
+                // Hide error messages
+                document.querySelectorAll('.error-message').forEach(error => {
+                    error.style.display = 'none';
+                });
+
+                // Hide results
+                resultsContainer.classList.remove('show');
+
+                // Reset stream section text
+                streamHeading.textContent = 'Choose your stream';
+                streamDescription.textContent = 'Select the stream you are interested in';
+
+                // Update progress
+                updateProgress();
+
+                // Scroll to top
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // Initialize progress bar
+            updateProgress();
+        });
+    </script>
+</body>
+
+</html>
